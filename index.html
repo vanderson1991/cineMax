@@ -100,6 +100,19 @@
   .player-frame{position:absolute;inset:0;background:#000;}
   .player-frame iframe,.player-frame video{width:100%;height:100%;border:0;background:#000;}
   #playerLayer{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:95;}
+  .content-rows{overflow-y:auto;scrollbar-width:none;}
+  .content-rows::-webkit-scrollbar,.row-track::-webkit-scrollbar{display:none;}
+  .row{content-visibility:visible;contain-intrinsic-size:none;}
+  .row-track{overflow-x:auto;scrollbar-width:none;}
+  .episode-list{display:flex;flex-direction:column;gap:9px;max-height:235px;overflow:auto;padding:4px;}
+  .episode-list .btn{padding:10px 16px;font-size:20px;}
+  .media-credit{font-size:15px;color:var(--sub);margin-top:8px;overflow-wrap:anywhere;}
+  .detail-desc{max-height:130px;}
+  .player-status{position:absolute;top:88px;left:5%;right:5%;text-align:center;color:white;font-size:20px;z-index:7;pointer-events:none;text-shadow:0 2px 6px black;}
+  .player-controls{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;z-index:6;background:rgba(0,0,0,.8);border-radius:14px;padding:12px;}
+  .player-controls[hidden]{display:none;}
+  #playerTime{white-space:nowrap;font-size:18px;}
+  #btnDetailPlay[hidden]{display:none;}
 </style>
 </head>
 <body>
@@ -112,7 +125,7 @@
     </div>
     <div class="splash-brand">Cine<span>CLT</span></div>
     <div class="splash-tag">Filmes Free</div>
-    <div class="splash-ver" style="margin-top:26px;font-size:20px;font-weight:800;color:#ffd54a;letter-spacing:2px;opacity:0;animation:fadeUp .6s .6s ease forwards;">v2.93</div>
+    <div class="splash-ver" style="margin-top:26px;font-size:20px;font-weight:800;color:#ffd54a;letter-spacing:2px;opacity:0;animation:fadeUp .6s .6s ease forwards;">v2.94</div>
     <div class="splash-bar"><i></i></div>
   </div>
   <!-- PROFILES -->
@@ -194,6 +207,8 @@
           <h2 class="detail-title" id="detailTitle"></h2>
           <div class="detail-meta" id="detailMeta"></div>
           <div class="detail-desc" id="detailDesc"></div>
+          <div id="detailEpisodes" class="episode-list"></div>
+          <div id="detailCredit" class="media-credit"></div>
         </div>
       </div>
       <div class="modal-actions">
@@ -212,13 +227,21 @@
   <div class="modal-layer" id="playerLayer" style="background:#000;">
     <div class="player-box">
       <div class="player-frame" id="playerFrame"></div>
+      <div id="playerStatus" role="status" class="player-status"></div>
+      <div id="playerControls" class="player-controls" hidden>
+        <button id="btnBack10" class="btn focusable" tabindex="0">−10 s</button>
+        <button id="btnTogglePlay" class="btn primary focusable" tabindex="0">Pausar</button>
+        <button id="btnForward10" class="btn focusable" tabindex="0">+10 s</button>
+        <span id="playerTime">0:00</span>
+      </div>
       <div class="player-row">
-        <button class="btn ghost focusable" id="btnPlayerExt" tabindex="0">Abrir no YouTube</button>
+        <button class="btn ghost focusable" id="btnPlayerExt" tabindex="0">Abrir fonte</button>
         <button class="btn ghost focusable" id="btnPlayerClose" tabindex="0">✕ Fechar player</button>
       </div>
     </div>
   </div>
 
+<script src="catalogo.js"></script>
 <script>
 "use strict";
 /* ============ CONFIGURAÇÃO / VERSÃO ============ */
@@ -226,7 +249,7 @@
    Quando preenchida, o app avisa sozinho quando houver versão nova.
    Manter vazio = modo offline (só dentro do APK, aviso manual). */
 var REMOTE_BASE='https://vanderson1991.github.io/cineMax/';
-var APP_VERSION='2.93';
+var APP_VERSION='2.94';
 
 /* ============ ESCALA AUTOMÁTICA (qualquer resolução da TV) ============ */
 var stage=document.getElementById('stage');
@@ -295,8 +318,22 @@ var LINKS={
 20:"",21:"",22:"",23:"https://www.youtube.com/watch?v=iS_omzHx4gg"
 };
 
+// O catálogo original continua com os mesmos IDs para preservar favoritos e perfis.
+Object.keys(LINKS).forEach(function(k){if(LINKS[k]){catalog[k].meta+=' · Vídeo vinculado (não verificado como filme completo)';}});
+var extra=Array.isArray(window.CINE_CATALOGO)?window.CINE_CATALOGO:[];
+var sources=window.CINE_FONTES||{};
+Object.keys(sources).forEach(function(k){var src=sources[k];if(catalog[k]&&src&&validUrl(src.url)){LINKS[k]=src.url;catalog[k].credit=String(src.credit||'');catalog[k].meta=catalog[k].meta.replace(' · Vídeo vinculado (não verificado como filme completo)','');}});
+function validUrl(u){return typeof u==='string' && /^https:\/\/[^\s<>"']+$/i.test(u);}
+function hasMedia(id){var it=catalog[id];return !!(it&&(validUrl(LINKS[id])||(it.episodes&&it.episodes.some(function(ep){return validUrl(ep.url);})))) ;}
+extra.forEach(function(it){
+  if(!it||typeof it.t!=='string'||!Number.isInteger(it.id)||it.id<24||catalog[it.id])return;
+  if(it.cat!=='Filmes'&&it.cat!=='series')return;
+  if(typeof it.img!=='string'||!/^capas\/[a-z0-9._-]+$/i.test(it.img))return;
+  it.episodes=Array.isArray(it.episodes)?it.episodes.filter(function(ep){return ep&&typeof ep.t==='string'&&validUrl(ep.url);}):[];
+  catalog[it.id]=it;if(validUrl(it.url))LINKS[it.id]=it.url;
+});
 var rowsDef=[
-{title:"Continua assistindo",items:[0,1,2,3,4,5,6]},
+{title:"Filmes e séries gratuitos",items:[24,25,26]},
 {title:"Filmes em destaque",items:[11,12,13,14,16,18,19,22,23]},
 {title:"Terror & Suspense",items:[3,5,6,8,11,14,15,16,21,22]},
 {title:"Ação",items:[1,2,7,9,12,13,18,20]},
@@ -387,7 +424,8 @@ function renderHome(){
     S('navProfileAvatar').style.backgroundImage="url('"+current.icon+"')";
   }
   var it=null,i;
-  for(i=0;i<catalog.length;i++){if(LINKS[catalog[i].id]){it=catalog[i];break;}}
+  for(i=24;i<catalog.length;i++){if(hasMedia(i)){it=catalog[i];break;}}
+  if(!it){for(i=0;i<catalog.length;i++){if(hasMedia(i)){it=catalog[i];break;}}}
   var h=S('hero');
   if(it){
     h.style.display='';
@@ -408,17 +446,17 @@ function renderHome(){
   renderRows();
 }
 function currentRows(){
-  if(activeCat==='home')return rowsDef.map(function(r){return {title:r.title,items:r.items.filter(function(id){return LINKS[id];})};}).filter(function(r){return r.items.length;});
-  if(activeCat==='minha'){var l=(current?current.list||[]:[]).filter(function(id){return LINKS[id];});return [{title:'Minha lista',items:l}];}
-  if(activeCat==='favoritos'){var l=(current?current.favs||[]:[]).filter(function(id){return LINKS[id];});return [{title:'Favoritos',items:l}];}
+  if(activeCat==='home'){var available=catalog.filter(function(it){return hasMedia(it.id);}).map(function(it){return it.id;});var resume=current&&current.progress?Object.keys(current.progress).map(function(k){return Number(k.split(':')[0]);}).filter(function(id,i,a){return hasMedia(id)&&a.indexOf(id)===i;}):[];return [{title:'Continuar assistindo',items:resume},{title:'Disponíveis para assistir',items:available}].concat(rowsDef.slice(1).map(function(r){return {title:r.title,items:r.items.filter(hasMedia)};})).filter(function(r){return r.items.length;});}
+  if(activeCat==='minha'){var l=(current?current.list||[]:[]).filter(hasMedia);return [{title:'Minha lista',items:l}];}
+  if(activeCat==='favoritos'){var l=(current?current.favs||[]:[]).filter(hasMedia);return [{title:'Favoritos',items:l}];}
   var c=activeCat==='filmes'?'Filmes':'series';
-  var ids=catalog.filter(function(x){return x.cat===c&&LINKS[x.id];}).map(function(x){return x.id;});
+  var ids=catalog.filter(function(x){return x.cat===c&&hasMedia(x.id);}).map(function(x){return x.id;});
   return [{title:activeCat.toUpperCase(),items:ids}];
 }
 function renderRows(){
   var w=S('rows');
   var frag=document.createDocumentFragment();
-  currentRows().forEach(function(r){
+  currentRows().filter(function(r){return r.items.length;}).forEach(function(r){
     var row=document.createElement('div');row.className='row';
     row.innerHTML='<div class="row-title">'+esc(r.title)+'</div><div class="row-track"></div>';
     var tr=row.querySelector('.row-track');
@@ -433,7 +471,7 @@ function renderRows(){
   });
   if(!frag.childNodes.length){
     var d=document.createElement('div');d.className='empty-hint';
-    d.textContent='Nenhum filme com link ainda. Adicione vídeos para aparecerem aqui.';
+    d.textContent='Nenhum título disponível nesta seção.';
     w.innerHTML='';w.appendChild(d);
   }else{
     w.innerHTML='';
@@ -447,44 +485,64 @@ function openDetail(id){
   var it=catalog[id];if(!it)return;
   detailId=id;
   S('detailTitle').textContent=it.t;S('detailMeta').textContent=it.meta;S('detailDesc').textContent=it.desc;
-  S('detailPoster').src=it.img;S('modalDetail').classList.add('active');_fcInvalidate();S('btnDetailPlay').focus();
+  S('detailPoster').src=it.img;
+  S('detailCredit').textContent=it.credit||'';
+  var epBox=S('detailEpisodes');epBox.innerHTML='';
+  (it.episodes||[]).forEach(function(ep,i){var b=document.createElement('button');b.className='btn ghost focusable';b.tabIndex=0;b.setAttribute('data-episode',i);b.textContent='▶ T'+(ep.season||1)+' · E'+(ep.number||i+1)+' — '+ep.t;b.addEventListener('click',function(){playVideo(id,i);});epBox.appendChild(b);});
+  S('btnDetailPlay').hidden=!!epBox.children.length;
+  S('modalDetail').classList.add('active');_fcInvalidate();(epBox.firstElementChild||S('btnDetailPlay')).focus();
 }
-var _playerUrl='';
+var _playerUrl='',_playerFromDetail=false,_media=null,_progressKey='',_lastSave=0;
 function ytId(url){
-  var m;url=String(url||'');
-  m=url.match(/(?:youtu\.be\/|watch\?.*v=)([\w-]{11})/);if(m)return m[1];
-  m=url.match(/\/(?:embed|shorts)\/([\w-]{11})/);if(m)return m[1];
-  return null;
+  try{var u=new URL(url);var h=u.hostname.toLowerCase();var m=null;
+    if(h==='youtu.be')m=u.pathname.slice(1);
+    else if(h==='www.youtube.com'||h==='youtube.com'||h==='m.youtube.com'){m=u.searchParams.get('v')||u.pathname.split('/')[2];}
+    return /^[A-Za-z0-9_-]{11}$/.test(m||'')?m:null;
+  }catch(e){return null;}
 }
-function openPlayer(html,url){
-  _playerUrl=url||'';
-  _playerFromDetail=document.getElementById('modalDetail').classList.contains('active');
+function savePosition(force){
+  if(!_media||!current||!_progressKey||!isFinite(_media.duration)||_media.duration<=0)return;
+  if(!force&&Date.now()-_lastSave<5000)return;
+  _lastSave=Date.now();if(!current.progress)current.progress={};
+  if(_media.ended||_media.currentTime<2||_media.duration-_media.currentTime<3)delete current.progress[_progressKey];
+  else current.progress[_progressKey]=_media.currentTime;
+  try{saveProfiles();}catch(e){}
+}
+function timeLabel(t){t=Math.floor(t||0);return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
+function openPlayer(url,id,epIndex){
+  _playerUrl=url;_playerFromDetail=S('modalDetail').classList.contains('active');
   document.querySelectorAll('.modal-layer').forEach(function(m){m.classList.remove('active');});
-  S('playerFrame').innerHTML=html;
-  S('playerLayer').classList.add('active');_fcInvalidate();S('btnPlayerExt').focus();
+  var frame=S('playerFrame');frame.innerHTML='';S('playerStatus').textContent='Carregando…';S('playerControls').hidden=true;_media=null;
+  var yid=ytId(url);
+  if(yid){var iframe=document.createElement('iframe');iframe.src='https://www.youtube.com/embed/'+yid+'?autoplay=1&rel=0&playsinline=1';iframe.allow='autoplay; encrypted-media; fullscreen';iframe.allowFullscreen=true;iframe.title='Player YouTube';frame.appendChild(iframe);iframe.addEventListener('load',function(){S('playerStatus').textContent='Se o vídeo não abrir, use Abrir fonte.';});S('btnPlayerExt').textContent='Abrir no YouTube';}
+  else if(/\.(mp4|webm|ogv|m4v|m3u8)(?:[?#]|$)/i.test(url)){
+    var v=document.createElement('video');v.playsInline=true;v.preload='metadata';v.controls=false;_media=v;_progressKey=id+':'+(epIndex==null?'filme':epIndex);_lastSave=0;
+    S('playerControls').hidden=false;S('btnPlayerExt').textContent='Abrir fonte';
+    v.addEventListener('loadedmetadata',function(){var t=current&&current.progress&&Number(current.progress[_progressKey]);if(t>0&&t<v.duration-3)v.currentTime=t;});
+    v.addEventListener('playing',function(){S('playerStatus').textContent='';S('btnTogglePlay').textContent='Pausar';});
+    v.addEventListener('pause',function(){S('btnTogglePlay').textContent='Reproduzir';savePosition(true);});
+    v.addEventListener('waiting',function(){S('playerStatus').textContent='Carregando vídeo…';});
+    v.addEventListener('error',function(){S('playerStatus').textContent='Não foi possível reproduzir. Confira a conexão e o formato do vídeo.';S('btnTogglePlay').textContent='Reproduzir';});
+    v.addEventListener('timeupdate',function(){S('playerTime').textContent=timeLabel(v.currentTime)+' / '+(isFinite(v.duration)?timeLabel(v.duration):'—');savePosition(false);});
+    v.addEventListener('ended',function(){savePosition(true);S('playerStatus').textContent='Vídeo concluído.';});
+    frame.appendChild(v);v.src=url;var play=v.play();if(play&&play.catch)play.catch(function(){S('btnTogglePlay').textContent='Reproduzir';S('playerStatus').textContent='Pressione Reproduzir para iniciar.';});
+  }else{S('playerStatus').textContent='Esta fonte precisa ser aberta externamente.';S('btnPlayerExt').textContent='Abrir fonte';}
+  S('playerLayer').classList.add('active');_fcInvalidate();(_media?S('btnTogglePlay'):S('btnPlayerExt')).focus();
 }
-function openPlayerExternal(){
-  if(!_playerUrl)return;
-  if(window.Cine&&window.Cine.play){window.Cine.play(_playerUrl);}
-  else{window.open(_playerUrl,'_blank');}
-}
+function openPlayerExternal(){if(!validUrl(_playerUrl))return;try{if(window.Cine&&window.Cine.play){window.Cine.play(_playerUrl);}else{window.open(_playerUrl,'_blank','noopener');}}catch(e){S('playerStatus').textContent='Não foi possível abrir a fonte externa.';}}
 function closePlayer(){
-  S('playerFrame').innerHTML='';
-  S('playerLayer').classList.remove('active');_fcInvalidate();
-  if(_playerFromDetail){S('modalDetail').classList.add('active');S('btnDetailPlay').focus();}
+  savePosition(true);if(_media){_media.pause();_media.removeAttribute('src');_media.load();_media=null;}
+  S('playerFrame').innerHTML='';S('playerLayer').classList.remove('active');_fcInvalidate();renderRows();
+  if(_playerFromDetail){S('modalDetail').classList.add('active');(S('detailEpisodes').firstElementChild||S('btnDetailPlay')).focus();}
   else{var n=document.querySelector('#screenHome .nav-link');if(n)n.focus();}
 }
-function playVideo(id){
-  var url=LINKS[id];
-  if(!url){url='https://www.youtube.com/results?search_query='+encodeURIComponent((catalog[id]?catalog[id].t:'trailer')+' filme completo');}
-  var yid=ytId(url);
-  try{
-    if(yid){openPlayer('<iframe src="https://www.youtube.com/embed/'+yid+'?autoplay=1&amp;rel=0&amp;playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>',url);return;}
-    if(/\.(mp4|webm|ogv|m4v)(\?|$)/i.test(url)||/\.m3u8(\?|$)/i.test(url)){openPlayer('<video controls autoplay playsinline src="'+esc(url)+'"></video>',url);return;}
-    if(window.Cine&&window.Cine.play){window.Cine.play(url);}
-    else{window.open(url,'_blank');}
-  }catch(e){try{window.open(url,'_blank');}catch(e2){toast('Não foi possível abrir o player.');}}
+function playVideo(id,epIndex){
+  var it=catalog[id];var ep=it&&it.episodes&&it.episodes[epIndex];var url=ep?ep.url:LINKS[id];
+  if(!validUrl(url)){toast('Nenhuma fonte de vídeo cadastrada para este título.');return;}
+  openPlayer(url,id,epIndex);
 }
+function togglePlayback(){if(!_media)return;if(_media.paused){var p=_media.play();if(p&&p.catch)p.catch(function(){S('playerStatus').textContent='Não foi possível iniciar o vídeo.';});}else _media.pause();}
+function seekBy(t){if(_media&&isFinite(_media.duration))_media.currentTime=Math.min(_media.duration,Math.max(0,_media.currentTime+t));}
 function toggleMyList(id){
   if(!current)return;
   if(!current.list)current.list=[];
@@ -549,6 +607,11 @@ function selectIcon(icon){
 }
 function activate(elm,box){
   if(!elm)return;
+  if(elm.hasAttribute('data-episode')){playVideo(detailId,Number(elm.getAttribute('data-episode')));return;}
+  if(elm.id==='btnPlayerExt'){openPlayerExternal();return;}
+  if(elm.id==='btnTogglePlay'){togglePlayback();return;}
+  if(elm.id==='btnBack10'){seekBy(-10);return;}
+  if(elm.id==='btnForward10'){seekBy(10);return;}
   if(elm.classList&&elm.classList.contains('icon-opt')){selectIcon(elm.getAttribute('data-icon'));return;}
   if(box.id==='screenProfiles'){
     if(elm.hasAttribute('data-add')){openProfileModal(null);return;}
@@ -588,7 +651,8 @@ document.addEventListener('keydown',function(e){
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'){
     e.preventDefault();moveFocus(e.key.replace('Arrow','').toLowerCase());return;
   }
-  if(e.key==='Enter'){e.preventDefault();activate(document.activeElement,box);return;}
+  if(e.key==='Enter'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();activate(document.activeElement,box);return;}
+  if(S('playerLayer').classList.contains('active')&&e.key==='MediaPlayPause'){e.preventDefault();togglePlayback();return;}
   if(e.key==='Backspace'&&!modal&&scr.id==='screenHome'){showScreen('Profiles');return;}
 });
 
@@ -624,6 +688,10 @@ S('btnDetailFav').addEventListener('click',function(){toggleFav(detailId);});
 S('btnDetailPlay').addEventListener('click',function(){playVideo(detailId);});
   S('btnPlayerExt').addEventListener('click',openPlayerExternal);
   S('btnPlayerClose').addEventListener('click',closePlayer);
+  S('btnTogglePlay').addEventListener('click',togglePlayback);
+  S('btnBack10').addEventListener('click',function(){seekBy(-10);});
+  S('btnForward10').addEventListener('click',function(){seekBy(10);});
+  document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('#rows'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});});
 
 renderProfiles();
 
@@ -671,8 +739,10 @@ setTimeout(function(){
 },1700);
 
 /* ============ AUTO-ATUALIZAÇÃO ============ */
+function isNewerVersion(a,b){var x=a.split('.').map(Number),y=b.split('.').map(Number);for(var i=0;i<Math.max(x.length,y.length);i++){var d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;}
 function checkUpdate(){
   if(!REMOTE_BASE)return;
+  if(location.protocol!=='file:'&&location.href.indexOf(REMOTE_BASE)!==0)return;
   var base=REMOTE_BASE.replace(/\/+$/,'');
   var x=new XMLHttpRequest();
   x.open('GET',base+'/version.json?t='+Date.now(),true);
@@ -680,11 +750,11 @@ function checkUpdate(){
   x.onload=function(){
     try{
       var v=JSON.parse(x.responseText);
-      if(v.version&&String(v.version)!==APP_VERSION){
+      if(v.version&&isNewerVersion(String(v.version),APP_VERSION)&&!S('playerLayer').classList.contains('active')){
         var isRemote=(location.protocol==='http:'||location.protocol==='https:');
         if(isRemote){
           toast('Atualização v'+v.version+' disponível!');
-          setTimeout(function(){location.reload();},2800);
+          setTimeout(function(){var next=new URL(location.href);next.searchParams.set('v',v.version);location.replace(next.href);},2800);
         }else{
           /* modo APK/local: navega sozinho para a versão online mais nova */
           toast('Atualizando para v'+v.version+'...');
