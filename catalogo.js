@@ -715,5 +715,37 @@ window.CINE_CATALOGO = [
     "credit": "Adrenalina Pura TV BR. Filme completo dublado com Jean-Claude Van Damme, publicado no canal oficial. Reprodução pelo player oficial YouTube; anúncios, região e incorporação sujeitos à plataforma.",
     "year": 2018,
     "freeVerified": true
+  },
+  {
+    "id": 320,
+    "t": "Os Mercenários 2",
+    "year": 2012,
+    "cat": "Filmes",
+    "meta": "Ação · Aventura · Longa · Dublado · 2012",
+    "desc": "Uma equipe de mercenários enfrenta um novo inimigo. Com Sylvester Stallone, Jason Statham e Bruce Willis.",
+    "url": "https://www.youtube.com/watch?v=jBUaAHxS9NQ",
+    "img": "https://i.ytimg.com/vi/jBUaAHxS9NQ/hqdefault.jpg",
+    "external": false,
+    "discovery": false,
+    "liveAction": true,
+    "freeVerified": true,
+    "sourcePage": "https://www.youtube.com/watch?v=jBUaAHxS9NQ",
+    "credit": "Adrenalina Pura TV BR · Filme completo no player oficial YouTube; sujeito a anúncios e restrições."
+  },
+  {
+    "id": 321,
+    "t": "6 Balas",
+    "year": 2012,
+    "cat": "Filmes",
+    "meta": "Ação · Suspense · Longa · Dublado · 2012",
+    "desc": "Um ex-mercenário ajuda a encontrar uma jovem sequestrada. Com Jean-Claude Van Damme.",
+    "url": "https://www.youtube.com/watch?v=2mvqfmLagfc",
+    "img": "https://i.ytimg.com/vi/2mvqfmLagfc/hqdefault.jpg",
+    "external": false,
+    "discovery": false,
+    "liveAction": true,
+    "freeVerified": true,
+    "sourcePage": "https://www.youtube.com/watch?v=2mvqfmLagfc",
+    "credit": "Adrenalina Pura TV BR · Filme completo no player oficial YouTube; sujeito a anúncios e restrições."
   }
 ];
