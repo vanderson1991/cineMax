@@ -87,9 +87,11 @@ async def login(request):
     if count >= 8:
         raise web.HTTPTooManyRequests(text="Muitas tentativas. Tente em cinco minutos.")
     try:
-        body = await request.content.read(4097)
-        if len(body) > 4096 or not request.content.at_eof():
-            raise ValueError()
+        body = bytearray()
+        async for chunk in request.content.iter_chunked(4096):
+            body.extend(chunk)
+            if len(body) > 4096:
+                raise ValueError()
         supplied = json.loads(body).get("password", "")
         if not isinstance(supplied, str):
             raise ValueError()
