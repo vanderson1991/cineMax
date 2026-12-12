@@ -28,7 +28,8 @@ window.CINE_CATALOGO = [
         "height": 720,
         "url": "https://video.blender.org/object-storage/web_videos/bf1f3fb5-b119-4f9f-9930-8e20e892b898-720.mp4"
       }
-    ]
+    ],
+    "freeVerified": true
   },
   {
     "id": 25,
@@ -57,7 +58,8 @@ window.CINE_CATALOGO = [
         "height": 720,
         "url": "https://video.blender.org/object-storage/web_videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-720.mp4"
       }
-    ]
+    ],
+    "freeVerified": true
   },
   {
     "id": 26,
@@ -123,7 +125,8 @@ window.CINE_CATALOGO = [
         ]
       }
     ],
-    "year": 2016
+    "year": 2016,
+    "freeVerified": true
   },
   {
     "id": 27,
@@ -140,7 +143,8 @@ window.CINE_CATALOGO = [
         "height": 720,
         "url": "https://video.blender.org/object-storage/web_videos/70528f27-fd51-479f-8146-abb5a7a81fff-720.mp4"
       }
-    ]
+    ],
+    "freeVerified": true
   },
   {
     "id": 28,
@@ -157,7 +161,8 @@ window.CINE_CATALOGO = [
         "height": 480,
         "url": "https://video.blender.org/object-storage/web_videos/1be4c93c-1fd2-498d-adc7-50126823033e-480.mp4"
       }
-    ]
+    ],
+    "freeVerified": true
   },
   {
     "id": 29,
@@ -168,7 +173,8 @@ window.CINE_CATALOGO = [
     "meta": "Ficção científica · Fantasia · Curta · 2026",
     "desc": "Uma pequena criatura espacial procura abrigo após uma catástrofe cósmica.",
     "url": "https://video.blender.org/object-storage/web_videos/f91fd74e-a81f-48ec-b92b-c9504ac46e31-1080.mp4",
-    "credit": "Blender Studio / Blender Foundation · Filme aberto · https://studio.blender.org/films/"
+    "credit": "Blender Studio / Blender Foundation · Filme aberto · https://studio.blender.org/films/",
+    "freeVerified": true
   },
   {
     "id": 30,
@@ -180,7 +186,8 @@ window.CINE_CATALOGO = [
     "desc": "Uma parteira enfrenta as consequências de um pacto. Disponibilidade na plataforma oficial.",
     "url": "https://www.netmovies.com.br/media/movies/345917/details",
     "external": true,
-    "credit": "Reprodução na plataforma oficial, sujeita à disponibilidade e condições do provedor."
+    "credit": "Reprodução na plataforma oficial, sujeita à disponibilidade e condições do provedor.",
+    "freeVerified": false
   },
   {
     "id": 31,
@@ -192,7 +199,8 @@ window.CINE_CATALOGO = [
     "desc": "Um chefe de polícia está prestes a se aposentar quando enfrenta um novo caso.",
     "url": "https://www.netmovies.com.br/media/movies/366385/details",
     "external": true,
-    "credit": "Reprodução na plataforma oficial, sujeita à disponibilidade e condições do provedor."
+    "credit": "Reprodução na plataforma oficial, sujeita à disponibilidade e condições do provedor.",
+    "freeVerified": false
   },
   {
     "id": 32,
@@ -204,7 +212,8 @@ window.CINE_CATALOGO = [
     "desc": "Filmes e séries gratuitos no catálogo oficial; pode exigir conta.",
     "url": "https://play.mercadolivre.com.br/filtrar/gratuito",
     "external": true,
-    "credit": "Reprodução na plataforma oficial, sujeita à disponibilidade e condições do provedor."
+    "credit": "Reprodução na plataforma oficial, sujeita à disponibilidade e condições do provedor.",
+    "freeVerified": false
   },
   {
     "id": 33,
@@ -216,7 +225,8 @@ window.CINE_CATALOGO = [
     "img": "https://images.plex.tv/photo?scale=1&size=large-1920&url=https%3A%2F%2Fvod-static.plex.tv%2Fthumbnails%2F6af485da1e2fc7a70b8d17ae%2Ffe364dd7-3a5c-4c40-9f91-c9273cce56f9%2Fthumb2.jpg",
     "url": "https://watch.plex.tv/pt-BR/movie/timefall-2026",
     "external": true,
-    "credit": "Disponibilidade gratuita e idioma variam por país. Reprodução na plataforma Plex, com anúncios e conforme suas condições."
+    "credit": "Disponibilidade gratuita e idioma variam por país. Reprodução na plataforma Plex, com anúncios e conforme suas condições.",
+    "freeVerified": false
   },
   {
     "id": 34,
@@ -228,7 +238,8 @@ window.CINE_CATALOGO = [
     "img": "https://images.plex.tv/photo?scale=1&size=large-1920&url=https%3A%2F%2Fmetadata-static.plex.tv%2F3%2Fgracenote%2F31b2c8653f5a119f58aa04ab0a03264d.jpg",
     "url": "https://watch.plex.tv/pt-BR/movie/vain-2025",
     "external": true,
-    "credit": "Disponibilidade gratuita e idioma variam por país. Reprodução na plataforma Plex, com anúncios e conforme suas condições."
+    "credit": "Disponibilidade gratuita e idioma variam por país. Reprodução na plataforma Plex, com anúncios e conforme suas condições.",
+    "freeVerified": false
   },
   {
     "id": 35,
@@ -240,7 +251,8 @@ window.CINE_CATALOGO = [
     "img": "https://images.plex.tv/photo?scale=1&size=large-1920&url=https%3A%2F%2Fmetadata-static.plex.tv%2Fb%2Fgracenote%2Fbabb5cbcba6a886378a47c6e93d69027.jpg",
     "url": "https://watch.plex.tv/pt-BR/movie/simon-says-2025",
     "external": true,
-    "credit": "Disponibilidade gratuita e idioma variam por país. Reprodução na plataforma Plex, com anúncios e conforme suas condições."
+    "credit": "Disponibilidade gratuita e idioma variam por país. Reprodução na plataforma Plex, com anúncios e conforme suas condições.",
+    "freeVerified": false
   },
   {
     "id": 36,
@@ -272,7 +284,8 @@ window.CINE_CATALOGO = [
         "height": 720,
         "url": "https://video.blender.org/object-storage/web_videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-720.mp4"
       }
-    ]
+    ],
+    "freeVerified": true
   },
   {
     "id": 37,
@@ -296,7 +309,8 @@ window.CINE_CATALOGO = [
         "height": 480,
         "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2f/096_-_SCP_Short_Film.webm/096_-_SCP_Short_Film.webm.480p.vp9.webm"
       }
-    ]
+    ],
+    "freeVerified": true
   },
   {
     "id": 38,
@@ -310,7 +324,8 @@ window.CINE_CATALOGO = [
     "desc": "Uma família luta pela sobrevivência em uma cidade distópica.",
     "credit": "Stu Willis · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · Fonte: https://commons.wikimedia.org/wiki/File:Payload.webm",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Payload.webm",
-    "liveAction": true
+    "liveAction": true,
+    "freeVerified": false
   },
   {
     "id": 39,
@@ -324,7 +339,8 @@ window.CINE_CATALOGO = [
     "desc": "Prévia narrativa de um projeto de longa, não é o longa completo.",
     "credit": "Keter Labs / Zach Lona · CC BY-SA 3.0 declarado pelo autor · https://creativecommons.org/licenses/by-sa/3.0/ · Player oficial YouTube. · Fonte: https://www.youtube.com/watch?v=Fw4lLEfgQuo",
     "sourcePage": "https://www.youtube.com/watch?v=Fw4lLEfgQuo",
-    "liveAction": true
+    "liveAction": true,
+    "freeVerified": false
   },
   {
     "id": 40,
@@ -338,7 +354,8 @@ window.CINE_CATALOGO = [
     "desc": "Uma paródia espacial finlandesa com batalhas e humor.",
     "credit": "Samuli Torssonen / Timo Vuorensola · edição original não comercial e sem derivações CC BY-NC-ND 3.0 · https://creativecommons.org/licenses/by-nc-nd/3.0/ · YouTube. · Fonte: https://www.youtube.com/watch?v=RHAPXlVq5lk",
     "sourcePage": "https://www.youtube.com/watch?v=RHAPXlVq5lk",
-    "liveAction": true
+    "liveAction": true,
+    "freeVerified": true
   },
   {
     "id": 41,
@@ -352,7 +369,8 @@ window.CINE_CATALOGO = [
     "desc": "Um estilista conhece uma pessoa que o leva a questionar seus limites.",
     "credit": "Dutch Boy House · Licença exclusiva à plataforma IFN; todos os direitos reservados. Assistir na fonte, não redistribuir. · Fonte: https://www.theindiefilmnetwork.com/movies/one-of-one",
     "sourcePage": "https://www.theindiefilmnetwork.com/movies/one-of-one",
-    "liveAction": true
+    "liveAction": true,
+    "freeVerified": false
   },
   {
     "id": 42,
@@ -366,7 +384,8 @@ window.CINE_CATALOGO = [
     "desc": "Uma equipe investiga túneis subterrâneos em Sydney.",
     "credit": "Enzo Tedeschi / Julian Harvey · Acesso na plataforma Plex, disponibilidade regional variável. · Fonte: https://watch.plex.tv/pt-BR/movie/the-tunnel-2011-1",
     "sourcePage": "https://watch.plex.tv/pt-BR/movie/the-tunnel-2011-1",
-    "liveAction": true
+    "liveAction": true,
+    "freeVerified": false
   },
   {
     "id": 100,
@@ -380,7 +399,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/superman-legacy",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 101,
@@ -394,7 +414,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/venom-3-2024",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 102,
@@ -408,7 +429,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/vingadores-endgame",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 103,
@@ -422,7 +444,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/captain-america-new-world-order",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 104,
@@ -436,7 +459,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/o-incrivel-hulk",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 105,
@@ -450,7 +474,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/thunderbolts",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 106,
@@ -464,7 +489,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/the-fantastic-four",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado.",
+    "freeVerified": false
   },
   {
     "id": 107,
@@ -478,7 +504,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/kraven-o-cacador",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 108,
@@ -492,7 +519,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/venom-let-there-be-carnage",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 109,
@@ -506,7 +534,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/marvels-the-avengers",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 110,
@@ -520,7 +549,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/vingadores-guerra-do-infinito",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 111,
@@ -534,7 +564,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/hulk",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 112,
@@ -548,7 +579,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": true,
     "watchPage": "https://www.justwatch.com/br/filme/max-steel",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 113,
@@ -562,7 +594,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/jurassic-world-4",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 114,
@@ -576,7 +609,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/gritos-7",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 115,
@@ -590,7 +624,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/projeto-hail-mary",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 116,
@@ -604,7 +639,8 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/o-ultimo-destino-6",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
   },
   {
     "id": 117,
@@ -618,6 +654,66 @@ window.CINE_CATALOGO = [
     "discovery": true,
     "freeHint": false,
     "watchPage": "https://www.justwatch.com/br/filme/missao-impossivel-ajuste-de-contas-parte-dois",
-    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "credit": "Disponibilidade no Brasil: JustWatch. Pode exigir assinatura, aluguel ou compra. Nenhum filme completo foi incorporado. Imagem: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "freeVerified": false
+  },
+  {
+    "id": 200,
+    "t": "Love Kills",
+    "cat": "Filmes",
+    "meta": "Terror · Ação · Vampiros · Longa · Português · 2026",
+    "desc": "Uma jovem vampira conhece um garçom no centro de São Paulo.",
+    "url": "https://www.youtube.com/watch?v=kfrz_DYAMg4",
+    "img": "https://i.ytimg.com/vi/kfrz_DYAMg4/hqdefault.jpg",
+    "external": false,
+    "liveAction": true,
+    "sourcePage": "https://www.youtube.com/watch?v=kfrz_DYAMg4",
+    "credit": "O2 Play / Filmland Internacional. Filme completo publicado pela distribuidora em 26/08/2026. Reprodução pelo player oficial YouTube; anúncios, região e incorporação sujeitos à plataforma.",
+    "year": 2026,
+    "freeVerified": true
+  },
+  {
+    "id": 201,
+    "t": "A Percepção do Medo",
+    "cat": "Filmes",
+    "meta": "Terror · Ação · Longa · Português",
+    "desc": "Marcus enfrenta uma crise existencial e suas consequências.",
+    "url": "https://www.youtube.com/watch?v=Zy3AJxjhE2g",
+    "img": "https://i.ytimg.com/vi/Zy3AJxjhE2g/hqdefault.jpg",
+    "external": false,
+    "liveAction": true,
+    "sourcePage": "https://www.youtube.com/watch?v=Zy3AJxjhE2g",
+    "credit": "O2 Play / Infravermelho Filmes. Filme completo publicado em 15/10/2026; obra anterior a 2026. Reprodução pelo player oficial YouTube; anúncios, região e incorporação sujeitos à plataforma.",
+    "freeVerified": true
+  },
+  {
+    "id": 202,
+    "t": "Um Estado de Liberdade",
+    "cat": "Filmes",
+    "meta": "Ação · Guerra · Drama · Longa · Dublado · 2016",
+    "desc": "Um desertor lidera uma resistência durante a Guerra Civil Americana.",
+    "url": "https://www.youtube.com/watch?v=mZAac2S1tWc",
+    "img": "https://i.ytimg.com/vi/mZAac2S1tWc/hqdefault.jpg",
+    "external": false,
+    "liveAction": true,
+    "sourcePage": "https://www.youtube.com/watch?v=mZAac2S1tWc",
+    "credit": "Filmelier TV BR. Filme completo dublado, com Matthew McConaughey, publicado no canal oficial. Reprodução pelo player oficial YouTube; anúncios, região e incorporação sujeitos à plataforma.",
+    "year": 2016,
+    "freeVerified": true
+  },
+  {
+    "id": 203,
+    "t": "Lukas",
+    "cat": "Filmes",
+    "meta": "Ação · Suspense · Longa · Dublado · 2018",
+    "desc": "Um segurança é recrutado para investigar uma rede criminosa enquanto tenta proteger sua filha.",
+    "url": "https://www.youtube.com/watch?v=pZrmKxrB3UI",
+    "img": "https://i.ytimg.com/vi/pZrmKxrB3UI/hqdefault.jpg",
+    "external": false,
+    "liveAction": true,
+    "sourcePage": "https://www.youtube.com/watch?v=pZrmKxrB3UI",
+    "credit": "Adrenalina Pura TV BR. Filme completo dublado com Jean-Claude Van Damme, publicado no canal oficial. Reprodução pelo player oficial YouTube; anúncios, região e incorporação sujeitos à plataforma.",
+    "year": 2018,
+    "freeVerified": true
   }
 ];

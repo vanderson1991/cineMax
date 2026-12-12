@@ -139,7 +139,7 @@
     </div>
     <div class="splash-brand">Cine<span>CLT</span></div>
     <div class="splash-tag">Filmes Free</div>
-    <div class="splash-ver" style="margin-top:26px;font-size:20px;font-weight:800;color:#ffd54a;letter-spacing:2px;opacity:0;animation:fadeUp .6s .6s ease forwards;">v3.1</div>
+    <div class="splash-ver" style="margin-top:26px;font-size:20px;font-weight:800;color:#ffd54a;letter-spacing:2px;opacity:0;animation:fadeUp .6s .6s ease forwards;">v3.1.1</div>
     <div class="splash-bar"><i></i></div>
   </div>
   <!-- PROFILES -->
@@ -168,7 +168,7 @@
         <div class="nav-links" id="navLinks">
           <span class="nav-link active focusable" data-cat="home" tabindex="0">INÍCIO</span>
           <span class="nav-link focusable" data-cat="filmes" tabindex="0">FILMES</span>
-          <span class="nav-link focusable" data-cat="series" tabindex="0">SÉRIES</span><span class="nav-link focusable" data-cat="descobrir" tabindex="0">HERÓIS +</span>
+          <span class="nav-link focusable" data-cat="series" tabindex="0">SÉRIES</span>
           <span class="nav-link focusable" data-cat="minha" tabindex="0">MINHA LISTA</span>
           <span class="nav-link focusable" data-cat="favoritos" tabindex="0">FAVORITOS</span>
         </div>
@@ -180,7 +180,7 @@
     </div>
     <div class="hero" id="hero"></div>
     <div class="content-rows" id="rows"></div>
-    <div id="versionTag">v3.1</div>
+    <div id="versionTag">v3.1.1</div>
 <section id="tmdbCredits" aria-label="Creditos"
 style="position:absolute;bottom:6px;left:16px;display:flex;align-items:center;gap:10px;color:#d1d5db;font-size:12px;">
 <img src="capas/tmdb-logo.svg" alt="TMDB" style="width:65px;height:auto;">
@@ -262,7 +262,7 @@ style="position:absolute;bottom:6px;left:16px;display:flex;align-items:center;ga
     </div>
   </div>
 
-<script src="catalogo.js?v=310"></script>
+<script src="catalogo.js?v=311"></script>
 <script>
 "use strict";
 /* ============ CONFIGURAÇÃO / VERSÃO ============ */
@@ -270,7 +270,7 @@ style="position:absolute;bottom:6px;left:16px;display:flex;align-items:center;ga
    Quando preenchida, o app avisa sozinho quando houver versão nova.
    Manter vazio = modo offline (só dentro do APK, aviso manual). */
 var REMOTE_BASE='https://vanderson1991.github.io/cineMax/';
-var APP_VERSION='3.1';
+var APP_VERSION='3.1.1';
 
 /* ============ ESCALA AUTOMÁTICA (qualquer resolução da TV) ============ */
 var stage=document.getElementById('stage');
@@ -345,7 +345,8 @@ var extra=Array.isArray(window.CINE_CATALOGO)?window.CINE_CATALOGO:[];
 var sources=window.CINE_FONTES||{};
 Object.keys(sources).forEach(function(k){var src=sources[k];if(catalog[k]&&src&&validUrl(src.url)){LINKS[k]=src.url;catalog[k].credit=String(src.credit||'');catalog[k].meta=catalog[k].meta.replace(' · Vídeo vinculado (não verificado como filme completo)','');}});
 function validUrl(u){return typeof u==='string' && /^https:\/\/[^\s<>"']+$/i.test(u);}
-function hasMedia(id){var it=catalog[id];return !!(it&&(validUrl(LINKS[id])||(it.episodes&&it.episodes.some(function(ep){return validUrl(ep.url);})))) ;}
+function cineFreeAllowed(id){var it=catalog[id];return !!(it&&it.freeVerified===true&&!it.discovery&&!it.external);}
+function hasMedia(id){if(!cineFreeAllowed(id))return false;var it=catalog[id];return !!(it&&(validUrl(LINKS[id])||(it.episodes&&it.episodes.some(function(ep){return validUrl(ep.url);})))) ;}
 extra.forEach(function(it){
   if(!it||typeof it.t!=='string'||!Number.isInteger(it.id)||it.id<24||catalog[it.id])return;
   if(it.cat!=='Filmes'&&it.cat!=='series')return;
@@ -467,15 +468,8 @@ function renderHome(){
   }
   renderRows();
 }
-function discoveryRows(){
-  var d=catalog.filter(function(x){return x.discovery;}).sort(function(a,b){return (b.year||0)-(a.year||0);});
-  function pick(test){return d.filter(test).map(function(x){return x.id;});}
-  return [{title:'Marvel • onde assistir',items:pick(function(x){return x.franchise==='Marvel';})},
-    {title:'DC e outros heróis • onde assistir',items:pick(function(x){return x.franchise==='DC'||x.franchise==='Heróis';})},
-    {title:'Grandes lançamentos 2025–2026 • onde assistir',items:pick(function(x){return x.year>=2025;})},
-    {title:'Ação, aventura e terror • onde assistir',items:pick(function(x){return x.franchise==='Cinema';})}].filter(function(r){return r.items.length;});
-}
-function visibleTitle(id){return !!(catalog[id]&&(catalog[id].discovery||hasMedia(id)));}
+function discoveryRows(){return [];}
+function visibleTitle(id){return hasMedia(id);}
 function currentRows(){
   if(activeCat==='descobrir')return discoveryRows();
   if(activeCat==='home'){
@@ -483,13 +477,13 @@ function currentRows(){
     function ids(test){return all.filter(test).map(function(it){return it.id;});}
     function genre(it,re){return re.test(it.meta||'');}
     var resume=current&&current.progress?Object.keys(current.progress).map(function(k){return Number(k.split(':')[0]);}).filter(function(id,i,a){return hasMedia(id)&&a.indexOf(id)===i;}):[];
-    return [{title:'Continuar assistindo',items:resume},
+    return [{title:'Continuar assistindo',items:resume},{title:'Longas gratuitos • filmes completos',items:ids(function(it){return it.liveAction&&/Longa/i.test(it.meta||'');})},
       {title:'Ação e aventura',items:ids(function(it){return genre(it,/ação|aventura/i)&&!genre(it,/animação/i);})},
       {title:'Terror e suspense',items:ids(function(it){return genre(it,/terror|suspense|mistério/i);})},
       {title:'Novidades 2025–2026',items:ids(function(it){return it.year>=2025;})},
       {title:'Filmes com atores reais',items:ids(function(it){return it.liveAction;})},
       {title:'Séries e episódios',items:ids(function(it){return it.cat==='series';})},
-      {title:'Cinema gratuito • plataformas oficiais',items:ids(function(it){return it.external;})},
+
       {title:'Player interno • todos os títulos',items:ids(function(it){return !it.external;})}].filter(function(r){return r.items.length;}).concat(discoveryRows());
   }
   if(activeCat==='minha'){var l=(current?current.list||[]:[]).filter(visibleTitle);return [{title:'Minha lista',items:l}];}
@@ -506,10 +500,10 @@ function renderRows(){
     row.innerHTML='<div class="row-title">'+esc(r.title)+'</div><div class="row-track"></div>';
     var tr=row.querySelector('.row-track');
     r.items.forEach(function(id){
-      if(!catalog[id])return;
+      if(!hasMedia(id))return;
       var c=catalog[id];
       var card=document.createElement('div');card.className='card focusable';card.tabIndex=0;card.setAttribute('data-id',id);
-      card.innerHTML='<img loading="lazy" decoding="async" src="'+esc(c.img)+'" alt=""><span class="card-badge">'+(c.discovery?(c.freeHint?'GRÁTIS?':'ONDE ASSISTIR'):(c.external?'OFICIAL':'PLAYER'))+'</span><div class="card-title">'+esc(c.t)+(c.year?' · '+esc(c.year):'')+'</div>';card.querySelector('img').addEventListener('error',function(){this.style.visibility='hidden';});
+      card.innerHTML='<img loading="lazy" decoding="async" src="'+esc(c.img)+'" alt=""><span class="card-badge">'+'GRÁTIS'+'</span><div class="card-title">'+esc(c.t)+(c.year?' · '+esc(c.year):'')+'</div>';card.querySelector('img').addEventListener('error',function(){this.style.visibility='hidden';});
       tr.appendChild(card);
     });
     frag.appendChild(row);
@@ -527,6 +521,7 @@ function renderRows(){
 function setNav(cat){activeCat=cat;document.querySelectorAll('.nav-link').forEach(function(l){l.classList.toggle('active',l.getAttribute('data-cat')===cat);});renderRows();}
 var detailId=null;
 function openDetail(id){
+  if(!hasMedia(id)){toast("Sem fonte gratuita confirmada.");return;}
   var it=catalog[id];if(!it)return;
   detailId=id;
   S('detailTitle').textContent=it.t;S('detailMeta').textContent=it.meta;S('detailDesc').textContent=it.desc;
@@ -534,7 +529,7 @@ function openDetail(id){
   S('detailCredit').textContent=it.credit||'';
   var epBox=S('detailEpisodes');epBox.innerHTML='';
   (it.episodes||[]).forEach(function(ep,i){var b=document.createElement('button');b.className='btn ghost focusable';b.tabIndex=0;b.setAttribute('data-episode',i);b.textContent='▶ T'+(ep.season||1)+' · E'+(ep.number||i+1)+' — '+ep.t;b.addEventListener('click',function(){playVideo(id,i);});epBox.appendChild(b);});
-  S('btnDetailPlay').hidden=!!epBox.children.length;S('btnDetailPlay').textContent=it.discovery?'Onde assistir no Brasil':(it.external?'Abrir plataforma oficial':'▶ Assistir');
+  S('btnDetailPlay').hidden=!!epBox.children.length;S('btnDetailPlay').textContent='▶ Assistir grátis';
   S('modalDetail').classList.add('active');_fcInvalidate();(epBox.firstElementChild||S('btnDetailPlay')).focus();
 }
 var _variants=[],_qualityIndex=-1,_stalls=[],_stallTimer=null,_resumeAt=null,_lastPaint=0;
@@ -620,10 +615,10 @@ function closePlayer(){
   else{var n=document.querySelector('#screenHome .nav-link');if(n)n.focus();}
 }
 function playVideo(id,epIndex){
+  if(!hasMedia(id)){toast("Sem fonte gratuita confirmada.");return;}
   var it=catalog[id];var ep=it&&it.episodes&&it.episodes[epIndex];var url=ep?ep.url:LINKS[id];
-  if(it&&it.discovery){if(validUrl(it.watchPage)&&/^https:\/\/www\.justwatch\.com\/br\/filme\/[a-z0-9-]+$/.test(it.watchPage)){location.href=it.watchPage;}else{toast('Guia indisponível.');}return;}
   if(!validUrl(url)){toast('Nenhuma fonte de vídeo cadastrada para este título.');return;}
-  if(it.external){var tab=window.open(url,'_blank');if(!tab){location.href=url;}return;}
+  if(it.external||it.discovery){toast('Sem fonte gratuita confirmada.');return;}
   openPlayer(url,id,epIndex);
 }
 function togglePlayback(){if(!_media)return;if(_media.paused||_media.error){if(_media.error){_media.src=_playerUrl;_media.load();}tryPlay(_media);}else _media.pause();}
