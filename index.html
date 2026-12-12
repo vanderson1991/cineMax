@@ -139,7 +139,7 @@
     </div>
     <div class="splash-brand">Cine<span>CLT</span></div>
     <div class="splash-tag">Filmes Free</div>
-    <div class="splash-ver" style="margin-top:26px;font-size:20px;font-weight:800;color:#ffd54a;letter-spacing:2px;opacity:0;animation:fadeUp .6s .6s ease forwards;">v3.2.1</div>
+    <div class="splash-ver" style="margin-top:26px;font-size:20px;font-weight:800;color:#ffd54a;letter-spacing:2px;opacity:0;animation:fadeUp .6s .6s ease forwards;">v4.0.0</div>
     <div class="splash-bar"><i></i></div>
   </div>
   <!-- PROFILES -->
@@ -263,14 +263,15 @@ style="position:absolute;bottom:6px;left:16px;display:flex;align-items:center;ga
   </div>
 
 <script src="catalogo.js?v=321"></script>
+<script src="biblioteca.js"></script>
 <script>
 "use strict";
 /* ============ CONFIGURAÇÃO / VERSÃO ============ */
 /* COLE AQUI a URL onde o app estará hospedado (ex: https://seu-site.com/cinemax/)
    Quando preenchida, o app avisa sozinho quando houver versão nova.
    Manter vazio = modo offline (só dentro do APK, aviso manual). */
-var REMOTE_BASE='https://vanderson1991.github.io/cineMax/';
-var APP_VERSION='3.2.1';
+var REMOTE_BASE=location.protocol==='https:'||location.protocol==='http:'?location.origin+'/':'https://vanderson1991.github.io/cineMax/';
+var APP_VERSION='4.0.0';
 
 /* ============ ESCALA AUTOMÁTICA (qualquer resolução da TV) ============ */
 var stage=document.getElementById('stage');
@@ -341,16 +342,17 @@ var LINKS={
 
 // O catálogo original continua com os mesmos IDs para preservar favoritos e perfis.
 Object.keys(LINKS).forEach(function(k){if(LINKS[k]){catalog[k].meta+=' · Vídeo vinculado (não verificado como filme completo)';}});
-var extra=Array.isArray(window.CINE_CATALOGO)?window.CINE_CATALOGO:[];
+var extra=(Array.isArray(window.CINE_CATALOGO)?window.CINE_CATALOGO:[]).concat(Array.isArray(window.CINE_BIBLIOTECA)?window.CINE_BIBLIOTECA:[]);
 var sources=window.CINE_FONTES||{};
 Object.keys(sources).forEach(function(k){var src=sources[k];if(catalog[k]&&src&&validUrl(src.url)){LINKS[k]=src.url;catalog[k].credit=String(src.credit||'');catalog[k].meta=catalog[k].meta.replace(' · Vídeo vinculado (não verificado como filme completo)','');}});
-function validUrl(u){return typeof u==='string' && /^https:\/\/[^\s<>"']+$/i.test(u);}
+function ownMedia(u){return typeof u==='string'&&/^media\/[a-f0-9]{32}\/(filme\.mp4|capa\.jpg)$/.test(u);}
+function validUrl(u){return ownMedia(u)||(typeof u==='string' && /^https:\/\/[^\s<>"']+$/i.test(u));}
 function cineFreeAllowed(id){var it=catalog[id];return !!(it&&it.freeVerified===true&&!it.discovery&&!it.external);}
 function hasMedia(id){if(!cineFreeAllowed(id))return false;var it=catalog[id];return !!(it&&(validUrl(LINKS[id])||(it.episodes&&it.episodes.some(function(ep){return validUrl(ep.url);})))) ;}
 extra.forEach(function(it){
   if(!it||typeof it.t!=='string'||!Number.isInteger(it.id)||it.id<24||catalog[it.id])return;
   if(it.cat!=='Filmes'&&it.cat!=='series')return;
-  if(typeof it.img!=='string'||!(/^capas\/[a-z0-9._-]+$/i.test(it.img)||/^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg$/.test(it.img)||/^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[A-Za-z0-9_-]+\.(jpg|png)$/.test(it.img)||/^https:\/\/images\.plex\.tv\/photo\?[A-Za-z0-9%=&._-]+$/.test(it.img)))return;
+  if(typeof it.img!=='string'||!(ownMedia(it.img)||/^capas\/[a-z0-9._-]+$/i.test(it.img)||/^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg$/.test(it.img)||/^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[A-Za-z0-9_-]+\.(jpg|png)$/.test(it.img)||/^https:\/\/images\.plex\.tv\/photo\?[A-Za-z0-9%=&._-]+$/.test(it.img)))return;
   it.episodes=Array.isArray(it.episodes)?it.episodes.filter(function(ep){return ep&&typeof ep.t==='string'&&validUrl(ep.url);}):[];
   catalog[it.id]=it;if(validUrl(it.url))LINKS[it.id]=it.url;
 });
@@ -449,6 +451,7 @@ function renderHome(){
   for(i=catalog.length-1;!it&&i>=24;i--){if(hasMedia(i)&&catalog[i].cat==='Filmes'&&!catalog[i].external&&/\.(mp4|m4v|webm)(?:[?#]|$)/i.test(LINKS[i]||'')){it=catalog[i];break;}}
   if(!it){for(i=catalog.length-1;i>=24;i--){if(hasMedia(i)&&catalog[i].cat==='Filmes'&&!catalog[i].external){it=catalog[i];break;}}}
   if(!it){for(i=0;i<catalog.length;i++){if(hasMedia(i)){it=catalog[i];break;}}}
+  var uploaded=catalog.filter(function(x){return x.ownUpload&&hasMedia(x.id);}).sort(function(a,b){return b.id-a.id;})[0];if(uploaded)it=uploaded;
   var h=S('hero');
   if(it){
     h.style.display='';
@@ -477,7 +480,7 @@ function currentRows(){
     function ids(test){return all.filter(test).map(function(it){return it.id;});}
     function genre(it,re){return re.test(it.meta||'');}
     var resume=current&&current.progress?Object.keys(current.progress).map(function(k){return Number(k.split(':')[0]);}).filter(function(id,i,a){return hasMedia(id)&&a.indexOf(id)===i;}):[];
-    return [{title:'Continuar assistindo',items:resume},{title:'Longas gratuitos • filmes completos',items:ids(function(it){return it.liveAction&&/Longa/i.test(it.meta||'');})},
+    return [{title:'Adicionados recentemente',items:all.filter(function(it){return it.ownUpload;}).sort(function(a,b){return b.id-a.id;}).map(function(it){return it.id;})},{title:'Continuar assistindo',items:resume},{title:'Longas gratuitos • filmes completos',items:ids(function(it){return it.liveAction&&/Longa/i.test(it.meta||'');})},
       {title:'Ação e aventura',items:ids(function(it){return genre(it,/ação|aventura/i)&&!genre(it,/animação/i);})},
       {title:'Terror e suspense',items:ids(function(it){return genre(it,/terror|suspense|mistério/i);})},
       {title:'Novidades 2025–2026',items:ids(function(it){return it.year>=2025;})},
@@ -856,6 +859,8 @@ function checkUpdate(){
 /* verificação: no início e de hora em hora */
 setTimeout(checkUpdate,2400);
 setInterval(checkUpdate,3600000);
+var libraryRevision=window.CINE_BIBLIOTECA_REV||'';
+setInterval(function(){if(document.querySelector('.modal-layer.active')||S('playerLayer').classList.contains('active'))return;var req=new XMLHttpRequest();req.open('GET','api/revision?t='+Date.now(),true);req.onload=function(){if(req.status!==200)return;try{var rev=JSON.parse(req.responseText).revision;if(rev!==libraryRevision&&!document.querySelector('.modal-layer.active')&&!S('playerLayer').classList.contains('active'))location.reload();}catch(e){}};req.send();},60000);
 </script>
 </body>
 </html>
