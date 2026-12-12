@@ -1,5 +1,5 @@
 {
-  "version": "3.2.1",
-  "name": "CineCLT",
-  "note": "Cinco longas gratuitos de canais oficiais; player preservado, sem nova API."
+  "version": "4.0.0",
+  "name": "CineMax TV",
+  "note": "Versão de desenvolvimento: biblioteca própria, upload de MP4 e painel administrativo."
 }
