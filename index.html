@@ -263,6 +263,7 @@ style="position:absolute;bottom:6px;left:16px;display:flex;align-items:center;ga
   </div>
 
 <script src="catalogo.js?v=321"></script>
+<script src="catalogo-drive.js?v=1"></script>
 <script>
 "use strict";
 /* ============ CONFIGURAÇÃO / VERSÃO ============ */
@@ -270,7 +271,7 @@ style="position:absolute;bottom:6px;left:16px;display:flex;align-items:center;ga
    Quando preenchida, o app avisa sozinho quando houver versão nova.
    Manter vazio = modo offline (só dentro do APK, aviso manual). */
 var REMOTE_BASE='https://vanderson1991.github.io/cineMax/';
-var APP_VERSION='3.2.1';
+var APP_VERSION='4.0.1';
 
 /* ============ ESCALA AUTOMÁTICA (qualquer resolução da TV) ============ */
 var stage=document.getElementById('stage');
@@ -341,7 +342,7 @@ var LINKS={
 
 // O catálogo original continua com os mesmos IDs para preservar favoritos e perfis.
 Object.keys(LINKS).forEach(function(k){if(LINKS[k]){catalog[k].meta+=' · Vídeo vinculado (não verificado como filme completo)';}});
-var extra=Array.isArray(window.CINE_CATALOGO)?window.CINE_CATALOGO:[];
+var extra=(Array.isArray(window.CINE_CATALOGO)?window.CINE_CATALOGO:[]).concat((Array.isArray(window.CINE_DRIVE)?window.CINE_DRIVE:[]).filter(function(it){return it&&it.drive===true&&it.freeVerified===true&&Number.isInteger(it.id)&&it.id>=1000&&it.id<100000&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{10,200}\/preview$/.test(it.url);}));
 var sources=window.CINE_FONTES||{};
 Object.keys(sources).forEach(function(k){var src=sources[k];if(catalog[k]&&src&&validUrl(src.url)){LINKS[k]=src.url;catalog[k].credit=String(src.credit||'');catalog[k].meta=catalog[k].meta.replace(' · Vídeo vinculado (não verificado como filme completo)','');}});
 function validUrl(u){return typeof u==='string' && /^https:\/\/[^\s<>"']+$/i.test(u);}
@@ -477,14 +478,14 @@ function currentRows(){
     function ids(test){return all.filter(test).map(function(it){return it.id;});}
     function genre(it,re){return re.test(it.meta||'');}
     var resume=current&&current.progress?Object.keys(current.progress).map(function(k){return Number(k.split(':')[0]);}).filter(function(id,i,a){return hasMedia(id)&&a.indexOf(id)===i;}):[];
-    return [{title:'Continuar assistindo',items:resume},{title:'Longas gratuitos • filmes completos',items:ids(function(it){return it.liveAction&&/Longa/i.test(it.meta||'');})},
+    return [{title:'Minha biblioteca • Google Drive',items:ids(function(it){return it.drive===true;})},{title:'Continuar assistindo',items:resume},{title:'Longas gratuitos • filmes completos',items:ids(function(it){return it.liveAction&&/Longa/i.test(it.meta||'');})},
       {title:'Ação e aventura',items:ids(function(it){return genre(it,/ação|aventura/i)&&!genre(it,/animação/i);})},
       {title:'Terror e suspense',items:ids(function(it){return genre(it,/terror|suspense|mistério/i);})},
       {title:'Novidades 2025–2026',items:ids(function(it){return it.year>=2025;})},
       {title:'Filmes com atores reais',items:ids(function(it){return it.liveAction;})},
       {title:'Séries e episódios',items:ids(function(it){return it.cat==='series';})},
 
-      {title:'Player interno • todos os títulos',items:ids(function(it){return !it.external;})}].filter(function(r){return r.items.length;}).concat(discoveryRows());
+      {title:'Todos os títulos',items:ids(function(it){return !it.external;})}].filter(function(r){return r.items.length;}).concat(discoveryRows());
   }
   if(activeCat==='minha'){var l=(current?current.list||[]:[]).filter(visibleTitle);return [{title:'Minha lista',items:l}];}
   if(activeCat==='favoritos'){var l=(current?current.favs||[]:[]).filter(visibleTitle);return [{title:'Favoritos',items:l}];}
@@ -591,7 +592,8 @@ function openPlayer(url,id,epIndex){
   var frame=S('playerFrame');frame.innerHTML='';S('playerStatus').textContent='Carregando…';S('playerControls').hidden=true;_media=null;
   S('playerTime').textContent='0:00 / —';S('btnTogglePlay').textContent='Reproduzir';S('playerLayer').classList.remove('quiet');S('playerLayer').classList.add('active');document.body.classList.add('video-active');
   var yid=ytId(url);
-  if(yid){var iframe=document.createElement('iframe');iframe.src='https://www.youtube.com/embed/'+yid+'?autoplay=1&rel=0&playsinline=1';iframe.allow='autoplay; encrypted-media; fullscreen';iframe.allowFullscreen=true;iframe.title='Player YouTube';frame.appendChild(iframe);S('playerStatus').textContent='Se a TV não aceitar o player, use Abrir no YouTube.';S('btnPlayerExt').textContent='Abrir no YouTube';}
+  if(catalog[id]&&catalog[id].drive===true&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{10,200}\/preview$/.test(url)){var driveFrame=document.createElement('iframe');driveFrame.src=url;driveFrame.title='Player Google Drive';driveFrame.allow='autoplay; fullscreen';driveFrame.allowFullscreen=true;frame.appendChild(driveFrame);S('playerStatus').textContent='Reprodução Google Drive • qualidade depende do arquivo e da TV.';S('btnPlayerExt').textContent='Abrir no Drive';}
+  else if(yid){var iframe=document.createElement('iframe');iframe.src='https://www.youtube.com/embed/'+yid+'?autoplay=1&rel=0&playsinline=1';iframe.allow='autoplay; encrypted-media; fullscreen';iframe.allowFullscreen=true;iframe.title='Player YouTube';frame.appendChild(iframe);S('playerStatus').textContent='Se a TV não aceitar o player, use Abrir no YouTube.';S('btnPlayerExt').textContent='Abrir no YouTube';}
   else if(/\.(mp4|webm|ogv|m4v|m3u8)(?:[?#]|$)/i.test(url)){
     var v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.controls=false;_media=v;_progressKey=id+':'+(epIndex==null?'filme':epIndex);_lastSave=0;
     S('playerControls').hidden=false;S('btnPlayerExt').textContent='Abrir fonte';
@@ -855,7 +857,7 @@ function checkUpdate(){
 }
 /* verificação: no início e de hora em hora */
 setTimeout(checkUpdate,2400);
-setInterval(checkUpdate,3600000);
+setInterval(checkUpdate,60000);
 </script>
 </body>
 </html>
