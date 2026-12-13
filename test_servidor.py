@@ -99,3 +99,25 @@ class BibliotecaTest(AioHTTPTestCase):
         await r.read()
         r=await self.client.delete("/api/admin/filmes/"+str(ident),headers=headers)
         self.assertEqual(r.status,200)
+
+    async def test_direct_url(self):
+        headers={"X-Cine-Admin":"1"}
+        r=await self.client.post("/api/admin/login",json={"password":os.environ["CINE_ADMIN_PASSWORD"]},headers=headers)
+        self.assertEqual(r.status,200)
+        cover=io.BytesIO()
+        Image.new("RGB",(320,480),"green").save(cover,"JPEG")
+        def form(url):
+            data=FormData()
+            for k,v in {"titulo":"Link teste","ano":"2026","genero":"Ação","idioma":"Português","sinopse":"","direitos":"sim","video_url":url}.items():
+                data.add_field(k,v)
+            data.add_field("capa",cover.getvalue(),filename="capa.jpg",content_type="image/jpeg")
+            return data
+        r=await self.client.post("/api/admin/filmes",headers=headers,data=form("https://example.org/s/share"))
+        self.assertEqual(r.status,400)
+        r=await self.client.post("/api/admin/filmes",headers=headers,data=form("https://example.org/video.mp4"))
+        self.assertEqual(r.status,201,await r.text())
+        ident=(await r.json())["id"]
+        lib=await (await self.client.get("/biblioteca.js")).text()
+        self.assertIn("https://example.org/video.mp4",lib)
+        r=await self.client.delete("/api/admin/filmes/"+str(ident),headers=headers)
+        self.assertEqual(r.status,200)

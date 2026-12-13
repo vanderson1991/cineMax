@@ -11,6 +11,7 @@ import sqlite3
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from aiohttp import web
 from PIL import Image, ImageOps
@@ -45,6 +46,8 @@ def init():
             sinopse TEXT NOT NULL, idioma TEXT NOT NULL, bytes INTEGER NOT NULL,
             criado INTEGER NOT NULL)""")
         con.execute("INSERT OR IGNORE INTO sqlite_sequence(name,seq) SELECT 'filmes',999 WHERE NOT EXISTS(SELECT 1 FROM sqlite_sequence WHERE name='filmes')")
+        if "video_url" not in {r[1] for r in con.execute("PRAGMA table_info(filmes)")}:
+            con.execute("ALTER TABLE filmes ADD COLUMN video_url TEXT NOT NULL DEFAULT ''")
         con.execute("CREATE TABLE IF NOT EXISTS estado(id INTEGER PRIMARY KEY, rev TEXT NOT NULL)")
         con.execute("INSERT OR IGNORE INTO estado VALUES(1,'inicial')")
 
@@ -135,7 +138,7 @@ async def library(request):
     for r in rows:
         prefix = "media/"+r["chave"]+"/"
         items.append(dict(id=r["id"], t=r["titulo"], cat="Filmes", year=r["ano"],
-            img=prefix+"capa.jpg", url=prefix+"filme.mp4",
+            img=prefix+"capa.jpg", url=r["video_url"] or prefix+"filme.mp4",
             meta=r["genero"]+" · Longa · "+r["idioma"]+" · "+str(r["ano"]),
             desc=r["sinopse"], credit="Biblioteca CineMax · publicação autorizada pelo administrador.",
             liveAction=True, freeVerified=True, external=False, ownUpload=True))
@@ -226,6 +229,17 @@ async def prepare_video(stage, kind, audio_choice):
     source.unlink()
     return size
 
+def valid_direct_url(value):
+    if not value or len(value)>2048 or re.search(r"[\s<>\"'\\]", value):
+        return False
+    try:
+        u=urlsplit(value)
+        return bool(u.scheme=="https" and u.hostname and not u.username and not u.password
+                    and u.port in (None,443) and not u.fragment
+                    and u.path.lower().endswith((".mp4",".webm",".m4v")))
+    except ValueError:
+        return False
+
 async def upload(request):
     admin(request, True)
     if UPLOAD_LOCK.locked():
@@ -247,7 +261,7 @@ async def upload(request):
                 if part is None:
                     break
                 name = part.name
-                if name in seen or name not in {"video","capa","titulo","ano","genero","sinopse","idioma","direitos","audio"}:
+                if name in seen or name not in {"video","capa","titulo","ano","genero","sinopse","idioma","direitos","audio","video_url"}:
                     raise web.HTTPBadRequest(text="Campo inválido.")
                 seen.add(name)
                 if name == "video":
@@ -286,19 +300,25 @@ async def upload(request):
                 raise web.HTTPBadRequest(text="Confira título, ano, gênero, idioma e sinopse.")
             if fields.get("direitos")!="sim":
                 raise web.HTTPBadRequest(text="Confirme a autorização para publicar.")
-            if not size or not (stage/"capa.jpg").is_file():
-                raise web.HTTPBadRequest(text="Selecione vídeo e capa.")
+            direct_url = fields.get("video_url","")
+            if not (stage/"capa.jpg").is_file() or (not size and not direct_url):
+                raise web.HTTPBadRequest(text="Selecione vídeo ou link direto e capa.")
+            if direct_url and (size or not valid_direct_url(direct_url)):
+                raise web.HTTPBadRequest(text="Use apenas um link HTTPS direto MP4, M4V ou WebM, sem arquivo simultâneo. Link de compartilhamento não é vídeo direto.")
             audio_choice = fields.get("audio","original")
             if audio_choice not in ("original","first","second","por","eng"):
                 raise web.HTTPBadRequest(text="Opção de áudio inválida.")
-            size = await prepare_video(stage,kind,audio_choice)
-            if audio_choice=="por":
-                lang="Português"
-            elif audio_choice=="eng":
-                lang="Inglês"
+            if not direct_url:
+                size = await prepare_video(stage,kind,audio_choice)
+                if audio_choice=="por":
+                    lang="Português"
+                elif audio_choice=="eng":
+                    lang="Inglês"
+            elif audio_choice!="original":
+                raise web.HTTPBadRequest(text="A escolha de áudio exige upload do arquivo.")
             stage.rename(final)
             with db() as con:
-                cur = con.execute("INSERT INTO filmes(chave,titulo,ano,genero,sinopse,idioma,bytes,criado) VALUES(?,?,?,?,?,?,?,?)",(key,title,year,genre,desc,lang,size,int(time.time())))
+                cur = con.execute("INSERT INTO filmes(chave,titulo,ano,genero,sinopse,idioma,bytes,criado,video_url) VALUES(?,?,?,?,?,?,?,?,?)",(key,title,year,genre,desc,lang,size,int(time.time()),direct_url))
                 if cur.lastrowid >= 100000:
                     raise web.HTTPConflict(text="Limite da biblioteca atingido.")
                 touch(con)
