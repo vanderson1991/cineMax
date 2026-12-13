@@ -67,3 +67,35 @@ class BibliotecaTest(AioHTTPTestCase):
             await r.read()
         r = await self.client.get("/servidor.py")
         self.assertEqual(r.status,404)
+
+    async def test_mkv_dual_audio(self):
+        headers = {"X-Cine-Admin":"1"}
+        r = await self.client.post("/api/admin/login",json={"password":os.environ["CINE_ADMIN_PASSWORD"]},headers=headers)
+        self.assertEqual(r.status,200)
+        path=Path(temp.name)/"dual.mkv"
+        subprocess.run(["ffmpeg","-y","-f","lavfi","-i","color=c=red:s=320x180:d=1","-f","lavfi","-i","sine=frequency=440:duration=1","-f","lavfi","-i","sine=frequency=880:duration=1","-map","0:v","-map","1:a","-map","2:a","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-metadata:s:a:0","language=eng","-metadata:s:a:1","language=por",str(path)],check=True,capture_output=True)
+        cover=io.BytesIO()
+        Image.new("RGB",(320,480),"red").save(cover,"JPEG")
+        def form(audio):
+            data=FormData()
+            for k,v in {"titulo":"Dual teste","ano":"2026","genero":"Ação","idioma":"Português","sinopse":"","direitos":"sim","audio":audio}.items():
+                data.add_field(k,v)
+            data.add_field("video",path.read_bytes(),filename="dual.mkv",content_type="video/x-matroska")
+            data.add_field("capa",cover.getvalue(),filename="capa.jpg",content_type="image/jpeg")
+            return data
+        r=await self.client.post("/api/admin/filmes",headers=headers,data=form("por"))
+        self.assertEqual(r.status,201,await r.text())
+        ident=(await r.json())["id"]
+        rows=await (await self.client.get("/api/admin/filmes")).json()
+        movie=next(x for x in rows if x["id"]==ident)
+        out=Path(temp.name)/"media"/movie["chave"]/"filme.mp4"
+        probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(out)]))
+        audio=[x for x in probe["streams"] if x["codec_type"]=="audio"]
+        self.assertEqual(len(audio),1)
+        self.assertEqual(audio[0]["tags"]["language"],"por")
+        self.assertEqual(next(x for x in probe["streams"] if x["codec_type"]=="video")["codec_name"],"h264")
+        r=await self.client.get("/media/"+movie["chave"]+"/filme.mp4",headers={"Range":"bytes=0-31"})
+        self.assertEqual(r.status,206)
+        await r.read()
+        r=await self.client.delete("/api/admin/filmes/"+str(ident),headers=headers)
+        self.assertEqual(r.status,200)

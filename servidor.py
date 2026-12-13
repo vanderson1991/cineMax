@@ -162,6 +162,70 @@ def convert_cover(source, target):
         img.thumbnail((800,1200))
         img.convert("RGB").save(target,"JPEG",quality=88)
 
+async def run_media_tool(*args):
+    if not shutil.which(args[0]):
+        raise web.HTTPServiceUnavailable(text="FFmpeg não instalado no servidor. Instale ffmpeg para preparar MKV ou escolher áudio.")
+    proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.PIPE,
+                                               stderr=asyncio.subprocess.DEVNULL)
+    try:
+        out, _ = await asyncio.wait_for(proc.communicate(), timeout=7200)
+    except (asyncio.TimeoutError, asyncio.CancelledError):
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+        raise
+    if proc.returncode:
+        raise web.HTTPBadRequest(text="Não foi possível preparar o vídeo. Verifique o arquivo e o espaço disponível.")
+    return out
+
+async def prepare_video(stage, kind, audio_choice):
+    source = stage / "entrada"
+    target = stage / "filme.mp4"
+    if kind == "mp4" and audio_choice == "original":
+        source.rename(target)
+        return target.stat().st_size
+    try:
+        raw = await run_media_tool("ffprobe","-v","error","-show_streams","-of","json",str(source))
+        streams = json.loads(raw)["streams"]
+    except (ValueError, KeyError):
+        raise web.HTTPBadRequest(text="Não foi possível identificar as faixas do arquivo.")
+    video = next((x for x in streams if x.get("codec_type")=="video" and not x.get("disposition",{}).get("attached_pic")),None)
+    if not video or video.get("codec_name")!="h264" or video.get("pix_fmt") not in ("yuv420p","yuvj420p"):
+        raise web.HTTPBadRequest(text="Para esta etapa, envie vídeo H.264/x264 de 8 bits (yuv420p).")
+    tracks = [x for x in streams if x.get("codec_type")=="audio"]
+    selected = None
+    if audio_choice in ("first","second"):
+        i = 0 if audio_choice=="first" else 1
+        if len(tracks)<=i:
+            raise web.HTTPBadRequest(text="A faixa de áudio selecionada não existe neste arquivo.")
+        selected=tracks[i]
+    elif audio_choice in ("por","eng"):
+        langs = {"por":{"por","pt","pt-br","pt-pt","pob"},"eng":{"eng","en","en-us","en-gb"}}
+        selected=next((x for x in tracks if str(x.get("tags",{}).get("language","")).lower() in langs[audio_choice]),None)
+        if selected is None:
+            raise web.HTTPBadRequest(text="Idioma não identificado no arquivo. Selecione faixa 1 ou faixa 2.")
+    elif tracks:
+        selected=next((x for x in tracks if x.get("disposition",{}).get("default")),tracks[0])
+    args=["ffmpeg","-nostdin","-v","error","-y","-i",str(source),"-map","0:"+str(video["index"]),"-c:v","copy"]
+    if selected is not None:
+        args += ["-map","0:"+str(selected["index"])]
+        if selected.get("codec_name")=="aac" and selected.get("channels",0)<=2:
+            args += ["-c:a","copy"]
+        else:
+            args += ["-c:a","aac","-ac","2","-b:a","192k"]
+    else:
+        args += ["-an"]
+    args += ["-sn","-dn","-movflags","+faststart","-f","mp4",str(target)]
+    try:
+        await run_media_tool(*args)
+    except asyncio.TimeoutError:
+        raise web.HTTPRequestTimeout(text="Tempo de preparação excedido.")
+    size=target.stat().st_size
+    if not size or size>MAX_VIDEO:
+        raise web.HTTPBadRequest(text="Vídeo final excede o limite permitido ou está vazio.")
+    source.unlink()
+    return size
+
 async def upload(request):
     admin(request, True)
     if UPLOAD_LOCK.locked():
@@ -176,21 +240,26 @@ async def upload(request):
             reader = await request.multipart()
             fields = {}
             size = 0
+            kind = None
             seen = set()
             while True:
                 part = await reader.next()
                 if part is None:
                     break
                 name = part.name
-                if name in seen or name not in {"video","capa","titulo","ano","genero","sinopse","idioma","direitos"}:
+                if name in seen or name not in {"video","capa","titulo","ano","genero","sinopse","idioma","direitos","audio"}:
                     raise web.HTTPBadRequest(text="Campo inválido.")
                 seen.add(name)
                 if name == "video":
-                    size = await save_part(part,stage/"filme.mp4",MAX_VIDEO)
-                    with (stage/"filme.mp4").open("rb") as f:
+                    size = await save_part(part,stage/"entrada",MAX_VIDEO)
+                    with (stage/"entrada").open("rb") as f:
                         header = f.read(12)
-                    if size < 24 or header[4:8] != b"ftyp":
-                        raise web.HTTPBadRequest(text="Envie um arquivo MP4 válido.")
+                    if size >= 24 and header[4:8] == b"ftyp":
+                        kind = "mp4"
+                    elif size >= 24 and header[:4] == b"\x1a\x45\xdf\xa3":
+                        kind = "mkv"
+                    else:
+                        raise web.HTTPBadRequest(text="Envie um arquivo MP4 ou MKV válido.")
                 elif name == "capa":
                     await save_part(part,stage/"original",MAX_COVER)
                     try:
@@ -219,6 +288,14 @@ async def upload(request):
                 raise web.HTTPBadRequest(text="Confirme a autorização para publicar.")
             if not size or not (stage/"capa.jpg").is_file():
                 raise web.HTTPBadRequest(text="Selecione vídeo e capa.")
+            audio_choice = fields.get("audio","original")
+            if audio_choice not in ("original","first","second","por","eng"):
+                raise web.HTTPBadRequest(text="Opção de áudio inválida.")
+            size = await prepare_video(stage,kind,audio_choice)
+            if audio_choice=="por":
+                lang="Português"
+            elif audio_choice=="eng":
+                lang="Inglês"
             stage.rename(final)
             with db() as con:
                 cur = con.execute("INSERT INTO filmes(chave,titulo,ano,genero,sinopse,idioma,bytes,criado) VALUES(?,?,?,?,?,?,?,?)",(key,title,year,genre,desc,lang,size,int(time.time())))

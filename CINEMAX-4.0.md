@@ -50,3 +50,6 @@ Instale ffmpeg e rode python -m unittest -v test_servidor.
 Testes de autenticação, upload, catálogo, Range e exclusão. O teste da TV física
 e a hospedagem 24 horas permanecem pendentes. Upload de episódios, capas via TMDB,
 transcodificação e backup automático não fazem parte desta primeira etapa.
+
+## Upload MKV e DUAL (4.0)
+Instale FFmpeg e ffprobe no servidor (Termux: `pkg install ffmpeg`). O painel aceita MP4 e MKV. Para MKV H.264 8 bits, remultiplexa em MP4 com faststart sem recodificar a imagem. Selecione faixa padrão, português, inglês ou faixa 1/2. Publica somente uma faixa de áudio e converte áudio incompatível para AAC estéreo. MP4 no modo Original permanece como enviado. Legendas internas e troca de áudio na TV ainda não disponíveis para os MKV convertidos. Durante a preparação, mantenha a aba aberta. É necessário espaço temporário para entrada e saída.
